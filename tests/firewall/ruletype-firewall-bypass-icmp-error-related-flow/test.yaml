@@ -1,0 +1,30 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The ICMP error itself matches the ICMP firewall rule.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+# The ICMP error must not bypass the TCP flow it refers to: the firewall
+# still denies /evil.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 300
+      verdict.action: drop
+- filter:
+    count: 0
+    match:
+      event_type: flow
+      flow.state: bypassed

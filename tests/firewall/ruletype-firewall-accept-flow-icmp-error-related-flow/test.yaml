@@ -1,0 +1,28 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-bypass-icmp-error-related-flow/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+# The ICMP error must not accept the TCP flow it refers to.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 300
+      verdict.action: drop
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 900

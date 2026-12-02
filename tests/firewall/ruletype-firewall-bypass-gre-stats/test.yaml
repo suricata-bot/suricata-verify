@@ -1,0 +1,30 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.state: bypassed
+      flow.bypass: local
+# Same numbers as the same flow without GRE.
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.accepted: 3
+      stats.firewall.accepted: 4
+      stats.flow_bypassed.local_pkts: 6

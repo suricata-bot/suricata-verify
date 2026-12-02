@@ -1,0 +1,26 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-bypass-gre-stats/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 300
+      verdict.action: drop
+# Same numbers as the same flow without GRE.
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.blocked: 7
+      stats.ips.blocked: 0
+      stats.firewall.drop_reason.rules: 1
+      stats.firewall.drop_reason.flow_drop: 6
